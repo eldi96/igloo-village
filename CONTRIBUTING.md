@@ -1,31 +1,30 @@
-# 함께 작업하기
+# 작업 규칙
 
-사람과 AI 도구(Claude, Codex 등)가 모두 따르는 규칙입니다.
+2026-12-10부터 운영자 한 명(eldi96)이 혼자 운영합니다. 운영자와 AI 도구(Claude, Codex 등)가 따르는 규칙입니다.
 
 ## 시작하기 전에
 
 1. [PROGRESS.md](PROGRESS.md)에서 현재 상태와 지켜야 할 결정을 읽습니다.
-2. 무엇을 맡을지 팀에 먼저 알립니다. `index.html`에 코드가 많이 모여 있어 같은 기능을 동시에 고치면 충돌이 납니다.
 
 ## 작업 순서
 
 `main`은 합치는 즉시 https://igloo-village.vercel.app/ 에 배포됩니다. `main`에 바로 올리지 않습니다.
 
-각자 자기 이름의 브랜치 하나에서 작업합니다. 다른 사람의 브랜치에는 커밋하지 않습니다.
+작업은 `eldi` 브랜치에서 하고, PR로 `main`에 합칩니다. PR은 배포 전에 바뀐 내용을 한 번 더 보는 안전장치입니다.
 
 GitHub Desktop 기준:
 
-1. **Current Branch**에서 자기 브랜치를 고릅니다.
+1. **Current Branch**에서 `eldi`를 고릅니다.
 2. **Fetch origin**을 누른 뒤 **Branch → Update from main**으로 최신 `main`을 받습니다.
 3. 작업하고 커밋한 뒤 **Push origin**을 누릅니다.
 4. **Preview Pull Request → Create Pull Request**로 `main`에 PR을 엽니다.
-5. 다른 사람이 화면을 확인한 뒤 합칩니다.
+5. 바뀐 내용과 화면을 직접 확인한 뒤 합칩니다.
 6. 합쳐진 뒤 다음 작업을 시작하기 전에 2번을 다시 합니다.
 
 명령어로 할 때 2번은 다음과 같습니다.
 
 ```sh
-git switch 내브랜치
+git switch eldi
 git fetch origin
 git merge origin/main
 ```
@@ -39,8 +38,8 @@ git merge origin/main
 
 로컬 실행도 실제 Supabase DB를 사용합니다. 시험한 내용이 실제 사이트에 나타납니다.
 
-- 시험 계정이나 데이터를 만들었다면 끝난 뒤 지웁니다. 다른 사람의 계정, 이글루, 메시지는 임의로 지우지 않습니다.
-- DB 구조를 바꾸기 전에 팀에 알립니다. 바꾼 뒤에는 `backend/schema.sql`과 `backend/verify-access.sql`도 함께 고칩니다.
+- 시험 계정이나 데이터를 만들었다면 끝난 뒤 지웁니다. 수강생의 계정, 이글루, 메시지는 임의로 지우지 않습니다.
+- DB 구조를 바꾼 뒤에는 `backend/schema.sql`과 `backend/verify-access.sql`도 함께 고칩니다.
 - 권한은 화면이 아니라 DB의 RLS에서 검사합니다.
 
 ## 저장소에 넣지 않는 것
@@ -51,7 +50,7 @@ git merge origin/main
 - 초대 코드 원본. 코드는 저장소 밖에서 전달합니다.
 - 수강생의 개인 정보
 
-브라우저에 들어가는 `backend/config.js`에는 공개용 publishable 키만 둡니다. 실수로 올렸다면 지우는 것으로 끝나지 않으니, 바로 팀에 알리고 값을 바꿉니다.
+브라우저에 들어가는 `backend/config.js`에는 공개용 publishable 키만 둡니다. 실수로 올렸다면 지우는 것으로 끝나지 않으니, 바로 값을 바꿉니다.
 
 ## 코드 스타일
 

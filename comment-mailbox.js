@@ -168,7 +168,8 @@ export function mountCommentMailbox(backend, { onOpen, onLightChange = () => {},
       if (token !== generation) unsubscribe(); else stopMail = unsubscribe;
     } catch { /* 메시지도 주기적 조회로 복구한다. */ }
   }
-  const timer = setInterval(() => { if (!document.hidden) refresh(); }, 10000);
+  // 댓글·우편은 실시간 구독으로 오므로, 남의 우편함 불빛만 맞추는 주기 조회는 30초면 충분하다.
+  const timer = setInterval(() => { if (!document.hidden) refresh(); }, 30000);
   const wake = () => { if (!document.hidden) refresh(); };
   document.addEventListener('visibilitychange', wake);
   const stopCommentChanges = backend.onCommentChange(refresh);

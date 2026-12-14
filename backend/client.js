@@ -5,7 +5,6 @@ const SDK_URL = 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.118.0/+esm
 const HOME_COLUMNS = 'id,owner_id,is_public,claimed_at,latest_project_at,exterior_light';
 const PROJECT_COLUMNS = 'id,igloo_id,owner_id,title,description,url,instructions,image_path,created_at';
 const MAIL_COLUMNS = 'id,sender_id,recipient_id,body,link,created_at,read_at';
-const CHAT_COLUMNS = 'id,sender_id,body,created_at';
 const MATERIAL_COLUMNS = 'id,category,title,description,url,file_path,file_type,created_at,updated_at';
 const CATEGORY_ID = /^[a-z0-9-]{1,40}$/;
 const MATERIAL_TYPES = { 'application/pdf': 'pdf', 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
@@ -618,35 +617,6 @@ export function createVillageBackend({ config = supabaseConfig, loadSdk = () => 
     async subscribeMap(callback) {
       const api = await ready();
       const channel = api.channel('igloo-village-map').on('postgres_changes', { event: '*', schema: 'public', table: 'igloos' }, callback).subscribe();
-      return () => api.removeChannel(channel);
-    },
-    // 대화. 읽고 쓰는 권한은 지정된 계정으로 DB에서 제한한다.
-    async canUseChat() {
-      const api = await ready();
-      return Boolean(unwrap(await api.rpc('can_use_chat')));
-    },
-    async getChat(limit = 100) {
-      const api = await ready();
-      return unwrap(await api.from('chat_messages').select(CHAT_COLUMNS).order('created_at', { ascending: false }).limit(limit)).reverse();
-    },
-    async sendChat(body) {
-      const text = String(body ?? '').trim();
-      if (text.length < 1 || text.length > 500) throw new Error('메시지는 1~500자로 입력해주세요.');
-      const api = await ready();
-      return unwrap(await api.from('chat_messages').insert({ body: text }).select(CHAT_COLUMNS).single());
-    },
-    async deleteChat(id) {
-      if (!UUID.test(id)) throw new Error('존재하지 않는 메시지입니다.');
-      const api = await ready();
-      const { error } = await api.from('chat_messages').delete().eq('id', id);
-      if (error) throw error;
-    },
-    // onStatus로 연결 상태를 알려 재연결 때 놓친 메시지를 다시 읽게 한다.
-    async subscribeChat(callback, onStatus = () => {}) {
-      const api = await ready();
-      const channel = api.channel('igloo-village-chat')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'chat_messages' }, callback)
-        .subscribe(onStatus);
       return () => api.removeChannel(channel);
     },
     async subscribeInbox(callback) {

@@ -1,5 +1,35 @@
 # 이글루 마을 진행상황 · 작업 인계
 
+## 마을 캐릭터 삭제 (2026-12-14, eldi 로컬)
+
+- 사용자 요청으로 산타(SantaGirl)·산타 할아버지·펭귄 3마리·북극곰과 관련 코드 전부 삭제: `santa.js`, `waving-santa.js`, `penguins.js`, `polar-bear.js`, `bear-navigation.js`(+시험), `scripts/prepare-polar-bear.py`, 모델 GLB 4개, `assets/santa-fall.json`. `main.js`의 곰 보기 모드·이글루 앞 펭귄도 제거.
+- `village.js`의 모닥불 옆 자리는 `fireSideSpot`으로 이름만 바꿔 남김(다른 소품 배치가 바뀌지 않게). 캐시 `village.js?v=nochar1`, `main.js?v=nochar1`.
+- 로컬 측정: 한 화면 삼각형 734,844 → 344,743, 그리기 호출 573 → 335, 콘솔 오류 없음. 시험 71개 통과. 커밋 안 함.
+- 이어서 눈사람 2개도 삭제(`assets/Snowman.glb`, 불러오기 코드). 선물·지팡이 사탕·랜턴은 남기고 자리 목록만 `decorSpots`로 이름 변경. 캐시 `village.js?v=nosnow1`, `main.js?v=nosnow1`. 삼각형 → 332,707, 그리기 호출 → 279.
+- 물고기 5마리(모델 5종 각 1마리)는 합계 삼각형 7,238개·조각 24개로 가벼워 유지.
+- 이어서 호수 뒤편 선물 상자·지팡이 사탕·랜턴 장식(`decorSpots`, 156줄)도 삭제. 캐시 `village.js?v=nodecor1`.
+- 오른쪽 위 마을 대화 삭제: `chat-ui.js`, `client.js`의 대화 함수 5개, 관련 시험 3줄, `main.js` 연결 제거. DB의 `chat_messages`·`can_use_chat`·`private.chat_members`는 그대로(관측소·게시판 권한이 `chat_members`를 씀).
+- 왼쪽 아래 품질 표시(#perf)는 기본 숨김, `canViewObservatory()`가 참인 계정(지금은 디야뿐)에서만 표시. 캐시 `main.js?v=nodecor1-reset1`.
+- 로컬: 삼각형 328,463, 그리기 호출 209, 콘솔 오류 없음, 시험 71개 통과. 디야 로그인 상태에서 품질 표시가 보이는지는 미확인. 커밋 안 함.
+- 점검·정리: 우편함 불빛 주기 조회 10초 → 30초(`comment-mailbox.js?v=poll30`, 51초 동안 2회 확인). README에서 대화 기능 삭제 반영, 시험 명령·파일 표·성능 표시 설명 갱신. 안 쓰는 JS·모델 파일 없음, 비밀 키 노출 없음(공개 키만).
+
+## 익명 방문 보관표 (2026-12-14, 실제 DB 적용 완료)
+
+- 목적: 수강생 계정을 지워도 관측소 실험 기록이 남게 함. 계정을 지우면 `daily_visits`·`visit_participants`가 CASCADE로 함께 지워지므로 먼저 옮김.
+- `private.visit_archive_meta`·`visit_archive_participants`·`visit_archive_daily` 추가. 참여자 번호·집단·합류일·날짜·접속 수만 저장, 이름·계정 id·대응표 없음. 개발팀 제외. 23명·157회·2026-12-09까지.
+- `private.read_visit_experiment`가 보관표만 읽도록 교체. 이름은 `참여자 NN`, 응답 모양은 그대로라 화면 코드 변경 없음. 보관일 이후 접속은 관측소에 안 나옴(`record_visit`은 계속 원본에 기록).
+- 마이그레이션 `anonymous_visit_archive_for_observatory`. SQL `backend/visit-archive.sql`, 검증 `backend/verify-visit-archive.sql`. 적용 전 롤백 시험에서 11/5~12/9 35일 일별 값이 원본과 모두 같음. 적용 후 7·14·30·90일 응답, 일반 역할 직접 읽기 차단, 일반 수강생 관측소 차단 확인. 브라우저 화면은 미확인.
+- 같은 날 수강생 계정 삭제(사용자 확인): 디야 1명만 남기고 auth 계정 26개(예전 팀원 3명 포함) 삭제. 우편 7통·프로젝트 20개 삭제, 이글루 24채 빈집으로 되돌림, 나머지(댓글·리액션·게시판·대화·원본 방문)는 CASCADE로 삭제. 한 블록으로 실행하고 건수 검사 통과. 이후 계정 1·이글루 31(입주 1)·프로젝트 3, 관측소 23명·157회 그대로.
+- 남은 일: `project-images` 버킷의 수강생 이미지 22개는 DB에서 못 지움(Storage API 전용) → Supabase 대시보드 Storage에서 직접 삭제 필요.
+
+## 혼자 운영 전환 (2026-12-10)
+
+- GitHub 저장소 협업자 3명 권한 제거. 협업자는 eldi96(관리자)만.
+- 팀원 개인 브랜치 3개 삭제(모두 `main`에 합쳐진 상태였음). 작업은 `eldi` → PR → `main`.
+- 실제 DB `private.chat_members`에서 팀원 3명 삭제(사용자 요청). 이제 개발팀 대화·관측소·게시판 운영자 삭제·개선 의견 운영은 eldi와 강사만. 세 계정은 일반 수강생으로 남음(이글루·프로젝트 유지). `visit_exclusions` 4명은 통계 정확도를 위해 유지.
+- 강사 계정 1개 영구 삭제(사용자 요청): 시험 우편 1통 삭제 후 auth 계정 삭제. 지금 강사 계정 0개, 자료·대시보드는 eldi(자료 담당)로 사용.
+- Vercel 팀은 본인 혼자 확인. Supabase 조직 구성원은 미확인(대시보드에서 직접).
+
 ## 등대 개편 계획 (2026-11-08, 계획만 · 구현 전)
 
 - 등대 입장은 이미 누구나 가능(`main.js` 입구에 권한 검사 없음). 바꿀 것은 안쪽 기능별 권한뿐. 실제 차단은 DB(RLS)가 하고 화면은 안내만.
@@ -62,7 +92,7 @@
 ## index.html 분리 (2026-11-07, eldi 로컬)
 
 - 사용량 절감을 위해 로직 변경 없이 위치만 옮김: `<style>` → `styles.css`, 큰 module 스크립트 → `main.js`. `index.html`은 뼈대(importmap, DOM, 두 파일 연결)만 23줄. Python으로 UTF-8 그대로 이동.
-- 앞으로 마을 화면 코드 수정은 `main.js`, 공통 화면 스타일은 `styles.css`. 다른 브랜치의 `index.html` 수정은 합칠 때 이 두 파일로 옮겨야 함(팀에 알릴 것).
+- 앞으로 마을 화면 코드 수정은 `main.js`, 공통 화면 스타일은 `styles.css`. `index.html`에 다시 몰아넣지 않음.
 - `node --check main.js`·테스트 45개 통과. 브라우저 화면 확인은 사용자가 직접. 커밋·푸시 안 함.
 - 지형 분리: 노이즈(`smooth`·`hash`·`noise`·`fbm`·`ridged`), `createHeightAt(flat)`, `makeSnowBump`, `addGround`를 `terrain.js`(131줄)로 옮김. 코드는 그대로 복사, `main.js`는 1670→1551줄. 이글루 자리(`places`)와 `FLAT`은 난수 순서 때문에 `main.js`에 남김. 산 제목·내리는 눈도 `main.js`.
 - 분리 기준(사용자와 합의): 이름 붙일 수 있는 기능 하나 + 대략 150줄 이상 + 바깥과 주고받는 것이 적을 때만 나눔. 화면 흐름(입장·나가기·깃발)은 공유 상태가 많아 `main.js`에 둠. 이글루 외형은 다음 후보.
@@ -151,8 +181,8 @@
   - `polar-bear.js`, `santa.js`의 GLTFLoader에 `MeshoptDecoder` 연결, 캐시 버전 `meshopt-webp`로 변경.
   - 원본과 압축본을 같은 비율로 나란히 렌더해 모양·크기 동일 확인. 로컬 마을에서 두 모델 로드·콘솔 오류 없음. 근접 확대 시 텍스처 차이와 걷기 애니메이션은 자세히 보지 않음.
   - 압축 전 원본은 Git 기록(커밋 `438a78b` 이전)에 있음. 모델을 다시 만들면 압축도 다시 해야 함.
-- 시험 흔적 정리: `backend/전병현 테스트.txt`, `backend/임병관 테스트.txt` 삭제. 쓰이지 않던 `TEST_IGLOO_INDEX`, `mailPreviewHome` 전달 제거. 커밋 기록의 실명은 남음.
-- 정리 후보(팀 동의 필요, 미실시): 흩어진 인계 문서 6개를 `docs/`로, 적용 완료 SQL 변경 파일 14개를 `backend/migrations/`로 이동. `origin/psj` 브랜치 이름 정리는 GitHub에서 직접.
+- 시험 흔적 정리: 팀원 이름이 붙은 시험용 txt 파일 2개 삭제. 쓰이지 않던 `TEST_IGLOO_INDEX`, `mailPreviewHome` 전달 제거. 커밋 기록의 실명은 남음.
+- 정리 후보(미실시): 흩어진 인계 문서 6개를 `docs/`로, 적용 완료 SQL 변경 파일 14개를 `backend/migrations/`로 이동.
 - 익명 게시판 운영자 삭제(임시 게시판): 운영자는 개발팀(`private.chat_members`)과 강사 계정. 작성 횟수 제한·신고 기능은 넣지 않음.
   - DB: `village_board_posts.deleted_by` 추가, `private.can_moderate_village_board()`와 `public.can_moderate_village_board()` 추가, `delete_village_board_post`가 작성자 또는 운영자 삭제 허용. 마이그레이션 `add_village_board_moderation`으로 **실제 DB 적용 완료**.
   - 파일: `backend/village-board-moderation.sql`, `backend/verify-village-board-moderation.sql`(롤백 시험), `backend/schema.sql`, `backend/client.js`(`canModerateVillageBoard`), `anonymous-board.js`(남의 글에 `운영자 삭제` 버튼).

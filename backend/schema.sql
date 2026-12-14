@@ -862,6 +862,7 @@ $$;
 revoke all on function private.record_visit_atomic() from public, anon;
 grant execute on function private.record_visit_atomic() to authenticated;
 
+-- 2026-12-14부터 실제 DB의 이 함수는 backend/visit-archive.sql 버전(익명 보관표를 읽음)으로 바뀌었다.
 create or replace function private.read_visit_experiment(p_days integer) returns jsonb
 language plpgsql stable security definer set search_path = '' as $$
 declare

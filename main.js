@@ -1,8 +1,7 @@
 import * as THREE from 'three';
 import { villageBackend } from './backend/client.js?v=manual-reset1';
 import { mountAuth } from './auth-ui.js?v=manual-reset1';
-import { mountChat } from './chat-ui.js';
-import { mountCommentMailbox } from './comment-mailbox.js?v=public-mail2';
+import { mountCommentMailbox } from './comment-mailbox.js?v=poll30';
 import { createQualityControl } from './quality.js';
 import { addStatsBuilding } from './stats-building.js?v=hut4';
 import { mountAnonymousBoard } from './anonymous-board.js?v=note1';
@@ -46,7 +45,6 @@ const auth = mountAuth(villageBackend, {
     });
   }
 });
-const chat = mountChat(villageBackend);
 const commentMailbox = mountCommentMailbox(villageBackend, { canAutoOpen: () => mode === 'map' || mode === 'in', onOpen: projectId => { if (mine) { focusOn(mine); goInside(mine, projectId); } }, onLightChange: () => { renderer.shadowMap.needsUpdate = true; } });
 
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -902,16 +900,9 @@ function fitRipples(ig) {
 
 // 마을 소품은 별도 파일. 없어도 장면은 그대로 뜬다
 let village = null;
-let santa = null;
-let updateWavingSanta = null;
 // 주인이 있는 이글루 번호. 마을 모듈이 늦게 불러와져도 우편함을 맞게 세운다.
 let ownedHomeIds = [];
-let polarBear = null;
-let updatePenguins;
-const penguinBodies = [];
-let doorPenguinHome = null;
-let positionDoorPenguin;
-import('./village.js?v=pond-gap-patch2')
+import('./village.js?v=nodecor1')
   .then(m => {
     // 모닥불은 관측소를 옮기기 전 자리(도로 오른쪽)에 고정한다. 난수 배치에 맡기면 다른 건물을 옮길 때마다 산타·게시판까지 함께 움직인다.
     village = m.addVillage(scene, { places, hub: HUB, heightAt, rng, lighthouse: LIGHTHOUSE, statsSite: STATS_SITE, fireSpot: { x: 5.4, z: 12.01 } });
@@ -921,29 +912,8 @@ import('./village.js?v=pond-gap-patch2')
     // 게시판은 모닥불 바로 왼쪽(화면 기준)에 둔다. 모닥불 자리가 없으면 예전 벤치 자리.
     const signSpot = village.fireSpot ? { x: village.fireSpot.x - 2.1, z: village.fireSpot.z + 0.2 } : village.boardSpot;
     if (signSpot) boardObject.place(signSpot.x, signSpot.z, Math.PI / 14);
-    if (village.wavingSantaSpot) {
-     import('./waving-santa.js')
-        .then(({ addWavingSanta }) => addWavingSanta(scene, village.wavingSantaSpot, heightAt, camera))
-        .then(update => { updateWavingSanta = update; })
-        .catch(error => console.warn('인사하는 산타를 불러오지 못했어요', error));
-    }
-    import('./penguins.js?v=perf1').then(({addPenguins}) => addPenguins(scene, HUB, heightAt,
-      [...village.walkingObstacles, {...signSpot,r:.75}], () => polarBear?.root.position, position => {
-        positionDoorPenguin = position;
-        position(doorPenguinHome);
-      }, penguinBodies, () => santa?.position))
-      .then(update => { updatePenguins = update; })
-      .catch(error => console.warn('펭귄을 불러오지 못했어요', error));
-    import('./polar-bear.js?v=pet2')
-      .then(({ addPolarBear }) => addPolarBear(scene, { obstacles: village.walkingObstacles, heightAt }))
-      .then(bear => { polarBear = bear; })
-      .catch(error => console.warn('북극곰을 불러오지 못했어요:', error));
+    // 산타·산타 할아버지·펭귄·북극곰은 2026-12-14에 뺐다(캐릭터만 삼각형 약 23만 개).
     renderer.shadowMap.needsUpdate = true;
-    import('./santa.js?v=shorewalk2')
-      .then(({ addSanta }) => addSanta(scene, { fireSpot: village.fireSpot, penguinBodies, lakesideHome: places.reduce((nearest, home) =>
-        Math.hypot(home.x-HUB.x, home.z-HUB.z) < Math.hypot(nearest.x-HUB.x, nearest.z-HUB.z) ? home : nearest), obstacles: [...village.walkingObstacles, {...signSpot,r:.75}], bearPosition: () => polarBear?.root.position, heightAt, height: R * 0.8 }))
-      .then(character => { santa = character; renderer.shadowMap.needsUpdate = true; })
-      .catch(error => console.warn('산타 모델을 불러오지 못했어요:', error));
   })
   .catch(() => {});
 renderer.shadowMap.needsUpdate = true;
@@ -988,7 +958,7 @@ const watchSpeed = () => {
   statStart = now;
   const level = quality.sample(stats.fps, now);
   if (level !== stats.level) applyQuality(stats.level = level);
-  // 시험용 표시. 공개할 때는 이 줄과 #perf를 지운다
+  // 운영자 확인용 표시. 개발팀 계정이 아니면 #perf는 숨겨져 있다
   perfEl.textContent = `${stats.fps} FPS · 품질 ${QUALITY_LEVELS - stats.level}/${QUALITY_LEVELS} · 삼각형 ${Math.round(stats.triangles / 10000)}만`;
 };
 
@@ -1081,7 +1051,6 @@ function closeVillageBoard() {
   applyView();
   bar.hidden = false;
   count.hidden = false;
-  chat.setHidden(false);
   setBar(mapHintText(), [], 'hint');
   canvas.style.cursor = '';
 }
@@ -1095,7 +1064,6 @@ function openVillageBoard() {
   camLook.copy(boardObject.focusTarget());
   bar.hidden = true;
   count.hidden = true;
-  chat.setHidden(true);
   anonymousBoard.open(closeVillageBoard);
 }
 
@@ -1195,11 +1163,6 @@ addEventListener('pointermove', e => {
 canvas.addEventListener('click', e => {
   if (dragged) return;
   pointer.set(e.clientX / W() * 2 - 1, -(e.clientY / H()) * 2 + 1);
-  if (mode === 'bear') {   // 곰을 또 누르면 하트 하나 더, 다른 곳을 누르면 바로 지도로 돌아간다
-    ray.setFromCamera(pointer, camera);
-    if (polarBear?.hit(ray)) polarBear.pet(camPos); else leave();
-    return;
-  }
   // 마을 지도에서 나무 게시판을 누르면 익명 메모 UI를 연다.
   if (mode === 'map') {
     ray.setFromCamera(pointer, camera);
@@ -1207,8 +1170,6 @@ canvas.addEventListener('click', e => {
       openVillageBoard();
       return;
     }
-    // 북극곰을 누르면 가까이 날아가 보여 주고, 곰은 멈춰서 돌아보며 하트를 띄운다.
-    if (polarBear?.hit(ray)) { showBear(); return; }
   }
   if (mode === 'room' && room === lighthouseRoom) {
     if (lighthouseRoom.consumeDrag()) return;
@@ -1295,8 +1256,6 @@ async function syncVillage(raiseHome = null) {
     const approved = auth.member?.approved;
     const names = approved ? await villageBackend.getMemberNames() : [];
     const nameOf = new Map(names.map(m => [m.id, m.display_name]));
-    doorPenguinHome = places[homes.find(home => nameOf.get(home.owner_id) === "\uBC15\uC131\uADFC")?.id] ?? null;
-    positionDoorPenguin?.(doorPenguinHome);
     mine = null;
     latestProjectAt.clear();
     for (const { id, owner_id: ownerId, is_public: isPublic, latest_project_at: latest, exterior_light: exteriorLight } of homes) {
@@ -1330,7 +1289,8 @@ async function syncVillage(raiseHome = null) {
     if (mode === 'room' && currentRoomIg && !currentRoomIg.house && !currentRoomIg.mine && !currentRoomIg.isPublic) goOutside(currentRoomIg);
     updateCount();
     updateProjectBeams();
-    chat.setAccess({ user: auth.user, member: auth.member });
+    // 왼쪽 아래 품질 표시는 개발팀(관측소 권한) 계정에서만 보인다. 지금은 운영자 한 명뿐이다.
+    villageBackend.canViewObservatory().then(ok => { perfEl.hidden = !ok; }, () => { perfEl.hidden = true; });
     anonymousBoard.refreshAccess();
     commentMailbox.setAccess(auth.member, mine?.home ?? null);
     tutorial.sync({ user: auth.user, member: auth.member, hasIgloo: Boolean(mine) });
@@ -1423,7 +1383,7 @@ async function openVisitDashboard() {
     fadeThrough(() => {
       mode = 'stats';
       canvas.style.visibility = 'hidden';
-      bar.hidden = true; count.hidden = true; chat.setHidden(true); commentMailbox.close();
+      bar.hidden = true; count.hidden = true; commentMailbox.close();
       visitDashboard.open();
     });
   } catch {
@@ -1433,7 +1393,7 @@ async function openVisitDashboard() {
 function closeVisitDashboard() {
   if (mode !== 'stats') return;
   visitDashboard.close();
-  mode = 'in'; canvas.style.visibility = ''; bar.hidden = false; count.hidden = false; chat.setHidden(false);
+  mode = 'in'; canvas.style.visibility = ''; bar.hidden = false; count.hidden = false;
   quality.pause(performance.now());
   setBar('마을 관측소', [['방문 통계 보기', openVisitDashboard, true], ['마을로 돌아가기', leave]]);
   bar.querySelector('button')?.focus();
@@ -1520,7 +1480,6 @@ async function goInside(ig, projectId = null) {
   fadeThrough(() => {
     mode = 'room';
     currentRoomIg = ig;
-    chat.setHidden(true);
     count.hidden = true;
     if (room === lighthouseRoom) room.enter();
     if (room === iglooRoom) room.enter({ home: ig.home, isMine: ig.mine, isPublic: ig.isPublic, projectId, ownerName: ig.mine ? auth.member?.display_name : ig.owner, windowView, lightColor: ig.lightColor });
@@ -1545,33 +1504,16 @@ function goOutside(ig) {
     renderPass.camera = camera;
     mode = 'in';
     currentRoomIg = null;
-    chat.setHidden(false);
     count.hidden = false;
     setBar(ig.house ? '등대 입구' : `${ig.mine ? '내' : ig.owner + '의'} 이글루 앞이에요`, [['안으로 들어가기', () => goInside(ig), true], ['마을로 돌아가기', leave]]);
   });
 }
-// 곰 가까이 보기: 지금 보는 방향 그대로 곰 앞 약 4m로 다가갔다가, 쓰다듬기가 끝나면 원래 지도 시점으로 돌아간다.
-let bearTimer = 0;
-function showBear() {
-  const p = polarBear.root.position;
-  const dx = camera.position.x - p.x, dz = camera.position.z - p.z, len = Math.hypot(dx, dz) || 1;
-  camPos.set(p.x + dx / len * 4.2, p.y + 1.9, p.z + dz / len * 4.2);
-  camLook.set(p.x, p.y + 0.55, p.z);
-  mode = 'bear';
-  ring.visible = false;
-  hovered = null;
-  canvas.style.cursor = '';
-  polarBear.pet(camPos, 0.9);   // 카메라가 거의 다 다가온 뒤(약 0.9초)에 돌아보고 뛴다
-  clearTimeout(bearTimer);
-  bearTimer = setTimeout(() => { if (mode === 'bear') leave(); }, 3900);
-}
 function leave() {
-  clearTimeout(bearTimer);
   mode = 'map';
   applyView();
   setBar(mapHintText(), [], 'hint');
 }
-addEventListener('keydown', e => { if (e.key === 'Escape' && (mode === 'in' || mode === 'bear')) leave(); }); // 익명 게시판 Escape는 anonymous-board.js에서 처리
+addEventListener('keydown', e => { if (e.key === 'Escape' && mode === 'in') leave(); }); // 익명 게시판 Escape는 anonymous-board.js에서 처리
 
 const v = new THREE.Vector3();
 const clock = new THREE.Clock();
@@ -1604,10 +1546,6 @@ function frame() {
   mountainTitle.material.opacity = titleOpacity;
   mountainTitle.visible = titleOpacity > 0.01;
   if (village) village.update(t, camera, H());
-  if (updateWavingSanta) updateWavingSanta(dt);
-  if (santa) santa.update(dt);
-  if (polarBear) polarBear.update(dt);
-  updatePenguins?.(dt);
 
   flags.forEach(f => { f.time.value = t; });
   if (village?.mailboxRising) renderer.shadowMap.needsUpdate = true;
@@ -1631,7 +1569,7 @@ function frame() {
   }
   mountainTitle.position.copy(camera.position).lerp(mountainTitleAnchor, TITLE_DEPTH);
   projectBeams.forEach(beam => {
-    beam.visible = mode === 'map' || mode === 'in' || mode === 'bear';
+    beam.visible = mode === 'map' || mode === 'in';
     beam.rotation.y = Math.atan2(camera.position.x - beam.position.x, camera.position.z - beam.position.z);
   });
 
