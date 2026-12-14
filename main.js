@@ -1416,7 +1416,7 @@ async function openVisitDashboard() {
     if (!await villageBackend.canViewObservatory()) return setBar('개발팀과 강사 전용 공간입니다.', [['마을로 돌아가기', leave]]);
     if (mode !== 'in' || auth.user?.id !== userId) return;
     if (!visitDashboard) {
-      const { createVisitDashboard } = await import('./visit-dashboard.js?v=legible1');
+      const { createVisitDashboard } = await import('./visit-dashboard.js?v=period1');
       visitDashboard = createVisitDashboard(villageBackend, { getMember: () => auth.member, onExit: closeVisitDashboard });
     }
     if (mode !== 'in') return;

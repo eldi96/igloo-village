@@ -21,10 +21,14 @@ export function analyzeExperiment(data, { minWave = 3 } = {}) {
   groups.forEach(g => { g.keys = g.members.map(m => m.key); g.label = g.id === 0 ? `처음 ${g.members.length}명` : `${g.id}차 유입 ${g.members.length}명`; });
 
   const usable = date => !isWeekend(date) && !waveSet.has(date) && date < data.today;
-  const bounds = [dates[0], ...waveDates.filter(d => !dates[0] || d > dates[0])];
+  // 7·14·30일처럼 짧은 기간에서는 앞선 유입일이 조회 범위 밖에 있다. 그 차수는 이미 지난 것으로 센다.
+  const shownWaves = waveDates.filter(d => !dates[0] || d > dates[0]);
+  const pastWaves = waveDates.length - shownWaves.length;
+  const bounds = [dates[0], ...shownWaves];
+  // index = 그 구간이 시작할 때까지 지난 유입 차수. 그룹 id와 같은 기준이다.
   const segments = bounds.map((from, i) => {
     const to = bounds[i + 1] ?? null, days = dates.filter(d => d >= from && (to === null || d < to));
-    return { index:i, from, to, days, usable:days.filter(usable) };
+    return { index:pastWaves + i, from, to, days, usable:days.filter(usable) };
   });
 
   // 그룹의 하루 접속: 가입 전(null)인 사람은 빼고 센다. n = 그날 집계 대상 인원.
@@ -39,8 +43,8 @@ export function analyzeExperiment(data, { minWave = 3 } = {}) {
   };
   const merge = list => ({ id:-1, label:list.map(g => g.label).join(' + '), keys:list.flatMap(g => g.keys), members:list.flatMap(g => g.members) });
 
-  const waves = waveDates.map((date, i) => {
-    const before = segments[i], after = segments[i + 1] ?? { index:i + 1, from:date, to:null, days:[], usable:[] };
+  const waves = shownWaves.map((date, k) => {
+    const i = pastWaves + k, before = segments[k], after = segments[k + 1] ?? { index:i + 1, from:date, to:null, days:[], usable:[] };
     const prior = groups.filter(g => g.id <= i), all = merge(prior);
     const pair = g => ({ group:g, before:groupStats(g, before.usable), after:groupStats(g, after.usable) });
     return { n:i + 1, date, newcomers:groups[i + 1].members.length, before, after, all:{ ...pair(all), group:{ ...all, label:i === 0 ? prior[0].label : `기존 ${all.members.length}명` } }, rows:prior.map(pair) };
@@ -54,5 +58,5 @@ export function analyzeExperiment(data, { minWave = 3 } = {}) {
   const weekend = { days:weekendDays, completed:weekendDone.length, average:mean(weekendDone.map(d => d.totalDaily)), weekdayAverage:mean(weekdayTotals), visitors, totalVisits:weekendRows.reduce((s, d) => s + d.totalDaily, 0) };
 
   const memberDaily = (key, date) => data.series.get(key)?.get(date)?.daily ?? null;
-  return { memberDaily, dates, waveDates, waveSet, groups, segments, waves, usable, groupDaily, groupStats, weekend, planned:waveDates.length ? null : data.expansion };
+  return { memberDaily, dates, waveDates, waveSet, groups, segments, waves, pastWaves, usable, groupDaily, groupStats, weekend, planned:waveDates.length ? null : data.expansion };
 }
