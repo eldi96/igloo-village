@@ -56,3 +56,21 @@ test('no newcomers yet: no waves, planned date kept', () => {
   assert.equal(a.planned, '2026-11-06');
   assert.equal(a.segments.length, 1);
 });
+
+// 7·14·30일처럼 짧은 기간은 앞선 유입일이 조회 범위 밖에 있다.
+const windowFrom = (s, from) => ({ ...s, start:from, daily:s.daily.filter(d => d.date >= from) });
+
+test('a wave before the window does not break analysis', () => {
+  const a = analyzeExperiment(windowFrom(sample(), '2026-11-09'));
+  assert.equal(a.pastWaves, 1);
+  assert.deepEqual(a.waves.map(w => [w.n, w.date]), [[2, '2026-11-11']]);
+  assert.equal(a.waves[0].all.group.label, '기존 9명');
+  assert.deepEqual(a.segments.map(s => s.index), [1, 2]);
+});
+
+test('every wave before the window leaves no wave to compare', () => {
+  const a = analyzeExperiment(windowFrom(sample(), '2026-11-12'));
+  assert.equal(a.pastWaves, 2);
+  assert.deepEqual(a.waves, []);
+  assert.deepEqual(a.segments.map(s => s.index), [2]);
+});

@@ -1,4 +1,4 @@
-import { analyzeExperiment, isWeekend, weekdayName } from './visit-analysis.js?v=badge1';
+import { analyzeExperiment, isWeekend, weekdayName } from './visit-analysis.js?v=period1';
 
 const NS = 'http://www.w3.org/2000/svg';
 const colors = ['#f5b85c','#88c8d0','#b1a0df','#c0cf94','#de9da8','#84b5e2','#d3c394','#80c6b4','#caa7cf','#c7b39e'];
@@ -352,7 +352,8 @@ function buildReport(data, A) {
   let headline;
   if (!w) {
     const st = A.groupStats(g0, A.segments[0]?.usable ?? []);
-    headline = `아직 신규 유입 전이에요. 지금 ${g0.label}의 평일 1인당 하루 접속은 ${st.days ? fmt1(st.perPerson) + '회' : '집계 대기'}예요.`;
+    const now = `${g0.label}의 평일 1인당 하루 접속은 ${st.days ? fmt1(st.perPerson) + '회' : '집계 대기'}예요.`;
+    headline = A.pastWaves ? `이 기간에는 새 유입이 없어요. 유입 전후 비교는 더 긴 기간(90일)에서 볼 수 있어요. 이 기간 ${now}` : `아직 신규 유입 전이에요. 지금 ${now}`;
   } else if (!a.days || !b.days) {
     const prev = waves.slice(0, -1).filter(x => x.all.before.days && x.all.after.days).at(-1);
     headline = `${w.n}차 유입(${md(w.date)}) 뒤 완료된 평일이 아직 없어요. 다음 평일 기록이 쌓이면 ${w.all.group.label}을 유입 전과 비교할게요.` + (prev ? ` 직전 결과: ${waveLine(prev)}.` : '');
@@ -587,13 +588,13 @@ export function mountExperimentView(root, { gauge: gaugeHost = null, gaugeCaptio
     tabsEl.replaceChildren(); tabsEl.hidden = waves.length < 2;
     waves.forEach((x, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = `${x.n}차 · ${md(x.date)}`; b.setAttribute('aria-pressed', String(x === w)); b.onclick = () => { waveIndex = i; paintCompare(); }; tabsEl.append(b); });
     let before, after, title;
-    if (!w) { const g0 = A.groups[0]; before = { label:'지금(유입 전)', stat:A.groupStats(g0, A.segments[0]?.usable ?? []) }; after = { label:'유입 후', stat:{ days:0, perPerson:null, total:null } }; title = `${g0.label} 1인당 하루 접속`; }
+    if (!w) { const g0 = A.groups[0]; before = { label:A.pastWaves ? '이 기간' : '지금(유입 전)', stat:A.groupStats(g0, A.segments[0]?.usable ?? []) }; after = { label:'유입 후', stat:{ days:0, perPerson:null, total:null } }; title = `${g0.label} 1인당 하루 접속`; }
     else { before = { label:`${w.n}차 유입 전`, stat:w.all.before }; after = { label:`${w.n}차 유입 후`, stat:w.all.after }; title = `${w.all.group.label} 1인당 하루 접속`; }
     q('[data-compare-title]').textContent = title;
     const change = before.stat.days && after.stat.days ? rel(before.stat.perPerson, after.stat.perPerson) : null;
     q('[data-change-chip]').textContent = change === null ? '비교 대기' : `${pct(change)} 변화`;
     q('[data-change]').textContent = change === null ? '비교 대기' : pct(change);
-    q('[data-change-note]').textContent = change === null ? (w ? `${w.n}차 뒤 완료된 평일이 필요해요` : '아직 유입 전이에요') : `${w.n}차 · 평일 1인당 · 기존 ${w.all.group.members.length}명`;
+    q('[data-change-note]').textContent = change === null ? (w ? `${w.n}차 뒤 완료된 평일이 필요해요` : A.pastWaves ? '이 기간엔 새 유입이 없어요 · 90일에서 비교' : '아직 유입 전이에요') : `${w.n}차 · 평일 1인당 · 기존 ${w.all.group.members.length}명`;
     const comparison = q('.experiment-comparison'); comparison.replaceChildren();
     const max = Math.max(.0001, before.stat.perPerson ?? 0, after.stat.perPerson ?? 0);
     for (const [side, color] of [[before, 'rgba(255,255,255,.55)'], [after, AMBER]]) {

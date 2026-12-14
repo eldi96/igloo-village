@@ -1,5 +1,5 @@
 import { normalizeExperiment, visitNumber } from './visit-data.js';
-import { mountExperimentView } from './visit-experiment-view.js?v=legible1';
+import { mountExperimentView } from './visit-experiment-view.js?v=period1';
 
 export function createVisitDashboard(backend, { getMember, onExit }) {
   const style = document.createElement('style');
