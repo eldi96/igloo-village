@@ -1,6 +1,6 @@
 # IGLOO VILLAGE — backend_DB_work_log
 
-> 작성 기준: 2026-11-05 (KST) · 개인 작업 브랜치 `PSG` · 최신 GitHub `main` 구조를 참고한 작업 기록  
+> 작성 기준: 2026-11-05 (KST) · 개인 작업 브랜치 · 최신 GitHub `main` 구조를 참고한 작업 기록  
 > **상태: 접속 횟수 V3 로컬·운영 검증 전의 작업 인계 초안.** 적용 결과에 따라 완료 상태를 갱신해야 한다.
 
 ## 1. 목표 및 합의 사항
@@ -57,7 +57,7 @@
 
 ## 5. 아직 완료하지 않은 항목 / 확인 필요
 
-- [ ] 사용자 로컬 `PSG`에서 V3 패치 적용 및 `git diff --check` 통과
+- [ ] 사용자 로컬 작업 브랜치에서 V3 패치 적용 및 `git diff --check` 통과
 - [ ] 사용자 로컬에서 `node --test backend/client.test.mjs quality.test.mjs` 전체 통과
 - [ ] 팀 승인 후 `visit-counts-upgrade.sql`을 운영 DB에 **1회만** 적용
 - [ ] `verify-visit-counts.sql` 권한·횟수 검증 PASS 확인
