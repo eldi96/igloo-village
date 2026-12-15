@@ -7,6 +7,7 @@
 - 로컬 측정: 한 화면 삼각형 734,844 → 344,743, 그리기 호출 573 → 335, 콘솔 오류 없음. 시험 71개 통과. 커밋 안 함.
 - 이어서 눈사람 2개도 삭제(`assets/Snowman.glb`, 불러오기 코드). 선물·지팡이 사탕·랜턴은 남기고 자리 목록만 `decorSpots`로 이름 변경. 캐시 `village.js?v=nosnow1`, `main.js?v=nosnow1`. 삼각형 → 332,707, 그리기 호출 → 279.
 - 2026-12-15 안 쓰는 파일 정리: 예전 팀 인계 문서 3개, 자동 비밀번호 재설정 계획 문서 4개, 중단된 `api/password-reset.mjs`와 그 시험 13개 삭제(지금은 DB RPC 수동 방식만 씀). SQL 기록·설계 문서·blender 스크립트는 유지. 시험 58개 통과. 커밋 안 함.
+- 같은 날 JS 정리(사용자 요청): 맨 위 JS 26개를 `src/`(main.js) 아래 `village/`·`board/`·`room/`·`lighthouse/`·`observatory/`·`ui/`로 이동, 상대 import 35곳 자동 수정(`?v=` 유지), `index.html`은 `./src/main.js?v=src1`. 모델·텍스처 주소는 문서 기준이라 그대로. 로컬에서 모든 지연 모듈 불러오기·404 없음·콘솔 오류 없음·시험 58개 통과 확인. 방 안쪽 화면을 직접 들어가 보지는 않음. 이 아래 기록의 파일 이름은 옮기기 전 위치.
 - 같은 날 폴더 정리: 시험 9개 → `tests/`(실행 `node --test tests/*.test.mjs`), SQL → `backend/migrations/`(36개)·`backend/verify/`(24개), `backend/schema.sql`은 그대로. 로컬 전용 `igloo-test/`·`concept/` 영구 삭제(사용자 확인). 사이트 JS 경로는 그대로라 화면 영향 없음.
 - 물고기 5마리(모델 5종 각 1마리)는 합계 삼각형 7,238개·조각 24개로 가벼워 유지.
 - 이어서 호수 뒤편 선물 상자·지팡이 사탕·랜턴 장식(`decorSpots`, 156줄)도 삭제. 캐시 `village.js?v=nodecor1`.
