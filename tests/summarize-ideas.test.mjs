@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildMessages, cleanIdeas } from './api/summarize-ideas.mjs';
+import { buildMessages, cleanIdeas } from '../api/summarize-ideas.mjs';
 
 test('AI 결과는 최대 3개, 많이 언급된 순, 잘못된 값은 고친다', () => {
   const ideas = cleanIdeas({ ideas: [

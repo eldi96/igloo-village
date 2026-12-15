@@ -6,6 +6,8 @@
 - `village.js`의 모닥불 옆 자리는 `fireSideSpot`으로 이름만 바꿔 남김(다른 소품 배치가 바뀌지 않게). 캐시 `village.js?v=nochar1`, `main.js?v=nochar1`.
 - 로컬 측정: 한 화면 삼각형 734,844 → 344,743, 그리기 호출 573 → 335, 콘솔 오류 없음. 시험 71개 통과. 커밋 안 함.
 - 이어서 눈사람 2개도 삭제(`assets/Snowman.glb`, 불러오기 코드). 선물·지팡이 사탕·랜턴은 남기고 자리 목록만 `decorSpots`로 이름 변경. 캐시 `village.js?v=nosnow1`, `main.js?v=nosnow1`. 삼각형 → 332,707, 그리기 호출 → 279.
+- 2026-12-15 안 쓰는 파일 정리: 예전 팀 인계 문서 3개, 자동 비밀번호 재설정 계획 문서 4개, 중단된 `api/password-reset.mjs`와 그 시험 13개 삭제(지금은 DB RPC 수동 방식만 씀). SQL 기록·설계 문서·blender 스크립트는 유지. 시험 58개 통과. 커밋 안 함.
+- 같은 날 폴더 정리: 시험 9개 → `tests/`(실행 `node --test tests/*.test.mjs`), SQL → `backend/migrations/`(36개)·`backend/verify/`(24개), `backend/schema.sql`은 그대로. 로컬 전용 `igloo-test/`·`concept/` 영구 삭제(사용자 확인). 사이트 JS 경로는 그대로라 화면 영향 없음.
 - 물고기 5마리(모델 5종 각 1마리)는 합계 삼각형 7,238개·조각 24개로 가벼워 유지.
 - 이어서 호수 뒤편 선물 상자·지팡이 사탕·랜턴 장식(`decorSpots`, 156줄)도 삭제. 캐시 `village.js?v=nodecor1`.
 - 오른쪽 위 마을 대화 삭제: `chat-ui.js`, `client.js`의 대화 함수 5개, 관련 시험 3줄, `main.js` 연결 제거. DB의 `chat_messages`·`can_use_chat`·`private.chat_members`는 그대로(관측소·게시판 권한이 `chat_members`를 씀).

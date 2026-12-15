@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createQualityControl } from './quality.js';
+import { createQualityControl } from '../quality.js';
 
 // 약 2초마다 측정값이 들어오는 상황을 흉내 낸다.
 function run(control, fps, from, ms) {

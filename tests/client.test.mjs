@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { createVillageBackend } from './client.js';
+import { createVillageBackend } from '../backend/client.js';
 
 const config = { url: 'https://testproject.supabase.co', publishableKey: 'sb_publishable_test' };
 const homes = Array.from({ length: 31 }, (_, id) => ({ id, owner_id: null, is_public: false, claimed_at: null }));

@@ -30,7 +30,7 @@ git merge origin/main
 ```
 
 - PR 하나에는 기능 하나만 담습니다. 합쳐지기 전에는 다음 기능을 같은 브랜치에 커밋하지 않습니다.
-- 합치기 전에 `node --test backend/client.test.mjs quality.test.mjs`를 실행합니다.
+- 합치기 전에 `node --test tests/*.test.mjs`를 실행합니다.
 - 화면을 바꿨다면 로컬에서 직접 확인하고, 확인한 내용과 못 한 내용을 PR에 적습니다.
 - 기능의 상태가 바뀌면 `PROGRESS.md`도 함께 고칩니다.
 
@@ -39,7 +39,7 @@ git merge origin/main
 로컬 실행도 실제 Supabase DB를 사용합니다. 시험한 내용이 실제 사이트에 나타납니다.
 
 - 시험 계정이나 데이터를 만들었다면 끝난 뒤 지웁니다. 수강생의 계정, 이글루, 메시지는 임의로 지우지 않습니다.
-- DB 구조를 바꾼 뒤에는 `backend/schema.sql`과 `backend/verify-access.sql`도 함께 고칩니다.
+- DB 구조를 바꾼 뒤에는 `backend/schema.sql`과 `backend/verify/verify-access.sql`도 함께 고칩니다.
 - 권한은 화면이 아니라 DB의 RLS에서 검사합니다.
 
 ## 저장소에 넣지 않는 것

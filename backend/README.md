@@ -1,5 +1,7 @@
 # Supabase 연결 상태와 다음 작업
 
+> 폴더 구성(2026-12-15 정리): `schema.sql`은 현재 스키마 사본, `migrations/`는 실제 DB에 적용한 증분 SQL, `verify/`는 롤백 검증 SQL. 아래 기록의 파일 이름은 이 두 폴더에서 찾는다.
+
 ## 바깥 불빛 보상 (2026-11-05)
 
 - exterior-light.sql 원격 적용 완료(unlock_soft_blue_exterior_light). 프로젝트가 2개인 시점에 영구 해금. 기존 충족자도 반영, 기존 주황 불빛은 자동 변경하지 않음.
@@ -120,3 +122,4 @@ DB 설정이 끝났다는 이유로 테스트용 수강생이나 화면의 소�
 - 마이그레이션 add_role_scoped_single_use_instructor_invites 적용. private.invite_codes에 role/max_uses/uses_count/expires_at 추가, 기존 코드는 student·무제한·만료 없음 유지. 가입 시 코드 행 잠금과 역할/사용 한도/만료 검사. 기존 계정의 다른 역할 전환 금지.
 - 강사 코드 1개 발급: 1회 사용, 7일 유효. 원문은 저장소에 기록하지 않음. 서버는 SHA-256 해시만 저장. 기존 가입 화면에서 새 계정 생성 시 사용, 프런트 배포 불필요.
 - verify-instructor-invites.sql에서 강사 역할·기존 학생 코드 호환·사용 후 무효·만료·학생 승격 거부·비공개 코드 테이블 차단 검증(rollback). 브라우저 실제 가입은 코드 소모를 피하기 위해 미실행.
+

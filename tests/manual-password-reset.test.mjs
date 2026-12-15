@@ -1,12 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import handler from './api/password-reset.mjs';
-import {createVillageBackend} from './backend/client.js';
-test('retired automatic endpoint cannot change credentials',async()=>{
- let status,body;
- await handler({method:'POST',headers:{'content-type':'application/json'},body:{action:'redeem',login:'test_user'}},{setHeader(){},status(v){status=v;return this;},json(v){body=v;}});
- assert.equal(status,410);assert.match(body.error,/수동/);
-});
+import {createVillageBackend} from '../backend/client.js';
 const config={url:'https://testproject.supabase.co',publishableKey:'sb_publishable_test'};
 const homes=Array.from({length:31},(_,id)=>({id}));
 function setup(){const calls=[];const backend=createVillageBackend({config,loadSdk:async()=>({createClient:()=>({from:()=>({select:()=>({order:async()=>({data:homes,error:null})})}),rpc:async(name,args)=>{calls.push({name,args});return {data:null,error:null};},auth:{getUser:async()=>({data:{user:null}})}})})});return {backend,calls};}
