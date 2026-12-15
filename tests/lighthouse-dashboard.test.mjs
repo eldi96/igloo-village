@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildBuckets, reactionSlices, ago } from './lighthouse-dashboard.js';
+import { buildBuckets, reactionSlices, ago } from '../lighthouse-dashboard.js';
 
 const now = Date.parse('2026-11-08T12:00:00');
 

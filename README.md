@@ -34,10 +34,10 @@ python -m http.server 8123
 ## 테스트
 
 ```sh
-node --test *.test.mjs backend/*.test.mjs
+node --test tests/*.test.mjs
 ```
 
-DB 권한 검증은 [backend/verify-access.sql](backend/verify-access.sql)에 있으며, 변경 내용을 모두 롤백합니다.
+DB 권한 검증은 [backend/verify/verify-access.sql](backend/verify/verify-access.sql)에 있으며, 변경 내용을 모두 롤백합니다.
 
 ## 파일 역할
 

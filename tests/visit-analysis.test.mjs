@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { analyzeExperiment, isWeekend } from './visit-analysis.js';
+import { analyzeExperiment, isWeekend } from '../visit-analysis.js';
 
 // 11/4(수)~11/12(목). 처음 5명 → 11/6(금) 1차 3명 → 11/11(수) 2차 3명. 11/8(일)에 1차 한 명 늦게 합류.
 function sample() {
