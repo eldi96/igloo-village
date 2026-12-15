@@ -1,5 +1,5 @@
 // 새 비밀번호는 Auth로만 보내며 화면을 닫거나 계정이 바뀌면 입력을 비운다.
-export { PASSWORD_RESET_ADMIN_ID } from './backend/recovery-config.js';
+export { PASSWORD_RESET_ADMIN_ID } from '../../backend/recovery-config.js';
 export function createPasswordResetUi(backend, { onLogin = () => {} } = {}) {
   const veil = document.createElement('div'); veil.className = 'auth-veil'; veil.hidden = true;
   const card = document.createElement('div'); card.className = 'auth-card'; card.setAttribute('role','dialog');card.setAttribute('aria-modal','true');card.setAttribute('aria-label','비밀번호 초기화');veil.append(card);document.body.append(veil);

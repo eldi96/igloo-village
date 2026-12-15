@@ -39,20 +39,23 @@ node --test tests/*.test.mjs
 
 DB 권한 검증은 [backend/verify/verify-access.sql](backend/verify/verify-access.sql)에 있으며, 변경 내용을 모두 롤백합니다.
 
-## 파일 역할
+## 폴더 구성
 
-| 파일 | 역할 |
+| 위치 | 내용 |
 | --- | --- |
-| `main.js` | 마을 장면, 입력, 카메라, 이글루 상태, 하단 UI, 장면 전환 (`index.html`이 불러옴) |
-| `village.js` | 도로, 호수, 나무, 가로등, 등대 등 마을 소품 |
-| `mailboxes.js` | 이글루별 우편함 외형과 도착 표시 시안 |
-| `auth-ui.js` | 로그인, 가입, 초대 코드, 이름 바꾸기 창 |
-| `quality.js` | FPS에 따라 품질을 내리고 올리는 규칙 |
-| `room.js` | 일반 이글루 내부 임시 3D 방, 링크 입력창, 오른쪽 카드 |
-| `lighthouse-room.js` | 등대 내부 서재 |
-| `lighthouse-mail.js` | 수신자 선택, 메시지 작성, 확인 화면 시안 |
-| `backend/` | Supabase 연결, DB 구조, 권한, 검증 코드 |
+| `index.html`, `styles.css` | 첫 화면과 공통 스타일. `index.html`이 `src/main.js`를 불러옵니다 |
+| `src/main.js` | 마을 장면, 입력, 카메라, 이글루 상태, 하단 UI, 장면 전환 |
+| `src/village/` | 지형, 도로·호수·나무·가로등 등 마을 소품, 우편함, 통계 건물 |
+| `src/board/` | 광장 익명 게시판과 그 3D 게시판 물체 |
+| `src/room/` | 이글루 내부 3D 방, 프로젝트 카드·테마, 피드백·리액션, 바깥 불빛 |
+| `src/lighthouse/` | 등대 내부 서재, 자료보관함, 업로드 현황 대시보드, 전체 메일 |
+| `src/observatory/` | 개발팀 전용 관측소(방문 통계와 성장 실험 분석) |
+| `src/ui/` | 로그인·가입, 비밀번호 초기화 요청, 튜토리얼, 우편함 알림, 품질 조절 |
+| `backend/` | Supabase 연결 코드, `schema.sql`, `migrations/`(적용한 DB 변경), `verify/`(롤백 검증) |
+| `api/` | Vercel 서버 함수(개선 의견 AI 정리) |
+| `tests/` | `node --test tests/*.test.mjs`로 돌리는 시험 |
+| `assets/`, `blender/` | 3D 모델·텍스처와 그것을 만든 Blender 스크립트 |
 
 ## 성능 표시
 
-왼쪽 아래 FPS는 약 2초마다 갱신됩니다. 품질은 3/3에서 시작해, FPS가 연속으로 28 미만이면 한 단계씩 낮아지고 45 이상이 유지되면 다시 올라갑니다. 규칙은 `quality.js`에 있습니다. 운영자 확인용 표시라 관측소 권한이 있는 계정에서만 보이며, 개발자 도구에서 `window.__iglooStats`로 FPS, 품질 단계, 삼각형 수, 드로 콜 수를 확인할 수 있습니다.
+왼쪽 아래 FPS는 약 2초마다 갱신됩니다. 품질은 3/3에서 시작해, FPS가 연속으로 28 미만이면 한 단계씩 낮아지고 45 이상이 유지되면 다시 올라갑니다. 규칙은 `src/ui/quality.js`에 있습니다. 운영자 확인용 표시라 관측소 권한이 있는 계정에서만 보이며, 개발자 도구에서 `window.__iglooStats`로 FPS, 품질 단계, 삼각형 수, 드로 콜 수를 확인할 수 있습니다.

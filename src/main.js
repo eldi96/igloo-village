@@ -1,13 +1,13 @@
 import * as THREE from 'three';
-import { villageBackend } from './backend/client.js?v=manual-reset1';
-import { mountAuth } from './auth-ui.js?v=manual-reset1';
-import { mountCommentMailbox } from './comment-mailbox.js?v=poll30';
-import { createQualityControl } from './quality.js';
-import { addStatsBuilding } from './stats-building.js?v=hut4';
-import { mountAnonymousBoard } from './anonymous-board.js?v=note1';
-import { addAnonymousBoardObject } from './board-object.js?v=discover1';
-import { smooth, hash, createHeightAt, makeSnowBump, addGround } from './terrain.js?v=split1';
-import { mountTutorial } from './tutorial.js?v=3';
+import { villageBackend } from '../backend/client.js?v=manual-reset1';
+import { mountAuth } from './ui/auth-ui.js?v=manual-reset1';
+import { mountCommentMailbox } from './ui/comment-mailbox.js?v=poll30';
+import { createQualityControl } from './ui/quality.js';
+import { addStatsBuilding } from './village/stats-building.js?v=hut4';
+import { mountAnonymousBoard } from './board/anonymous-board.js?v=note1';
+import { addAnonymousBoardObject } from './board/board-object.js?v=discover1';
+import { smooth, hash, createHeightAt, makeSnowBump, addGround } from './village/terrain.js?v=split1';
+import { mountTutorial } from './ui/tutorial.js?v=3';
 
 // DB 연결로 화면 렌더링을 기다리게 하지 않는다. 조작의 저장 연동은 로그인 UI 연결 후 진행한다.
 window.__iglooBackendStatus = villageBackend.status;
@@ -902,7 +902,7 @@ function fitRipples(ig) {
 let village = null;
 // 주인이 있는 이글루 번호. 마을 모듈이 늦게 불러와져도 우편함을 맞게 세운다.
 let ownedHomeIds = [];
-import('./village.js?v=nodecor1')
+import('./village/village.js?v=nodecor1')
   .then(m => {
     // 모닥불은 관측소를 옮기기 전 자리(도로 오른쪽)에 고정한다. 난수 배치에 맡기면 다른 건물을 옮길 때마다 산타·게시판까지 함께 움직인다.
     village = m.addVillage(scene, { places, hub: HUB, heightAt, rng, lighthouse: LIGHTHOUSE, statsSite: STATS_SITE, fireSpot: { x: 5.4, z: 12.01 } });
@@ -1376,7 +1376,7 @@ async function openVisitDashboard() {
     if (!await villageBackend.canViewObservatory()) return setBar('개발팀과 강사 전용 공간입니다.', [['마을로 돌아가기', leave]]);
     if (mode !== 'in' || auth.user?.id !== userId) return;
     if (!visitDashboard) {
-      const { createVisitDashboard } = await import('./visit-dashboard.js?v=period1');
+      const { createVisitDashboard } = await import('./observatory/visit-dashboard.js?v=period1');
       visitDashboard = createVisitDashboard(villageBackend, { getMember: () => auth.member, onExit: closeVisitDashboard });
     }
     if (mode !== 'in') return;
@@ -1437,14 +1437,14 @@ async function goInside(ig, projectId = null) {
     }
   }
   if (ig.house) {
-    if (!lighthouseRoom) lighthouseRoom = (await import('./lighthouse-room.js?v=lh-cat1')).createLighthouseRoom({ renderer, isBlocked: () => Boolean(mailComposer?.isOpen() || archive?.isOpen() || dashboard?.isOpen()), places, hub: HUB, lighthouse: LIGHTHOUSE });
+    if (!lighthouseRoom) lighthouseRoom = (await import('./lighthouse/lighthouse-room.js?v=lh-cat1')).createLighthouseRoom({ renderer, isBlocked: () => Boolean(mailComposer?.isOpen() || archive?.isOpen() || dashboard?.isOpen()), places, hub: HUB, lighthouse: LIGHTHOUSE });
     // 책장을 누르면 여는 자료보관함. 강사 계정이면 올리기·수정·삭제가 더 보인다.
-    if (!archive) archive = (await import('./lighthouse-archive.js?v=close-align1')).createLighthouseArchive({
+    if (!archive) archive = (await import('./lighthouse/lighthouse-archive.js?v=close-align1')).createLighthouseArchive({
       backend: villageBackend, getMember: () => auth.member,
       onOpen: () => { bar.hidden = true; canvas.style.cursor = ''; lighthouseRoom.setMapHovered(false); },
       onClose: () => { bar.hidden = false; }
     });
-    if (!dashboard) dashboard = (await import('./lighthouse-dashboard.js?v=close8')).createLighthouseDashboard({
+    if (!dashboard) dashboard = (await import('./lighthouse/lighthouse-dashboard.js?v=close8')).createLighthouseDashboard({
       backend: villageBackend, getOwner: id => homeIgloo(Number(id)),
       // 최근 프로젝트를 누르면 등대를 나와 그 이글루의 해당 프로젝트로 바로 들어간다.
       onGoProject: (iglooId, projectId) => {
@@ -1456,7 +1456,7 @@ async function goInside(ig, projectId = null) {
       onOpen: () => { bar.hidden = true; canvas.style.cursor = ''; lighthouseRoom.setMapHovered(false); },
       onClose: () => { bar.hidden = false; }
     });
-    if (!mailComposer) mailComposer = (await import('./lighthouse-mail.js?v=map-pick3')).createLighthouseMail({
+    if (!mailComposer) mailComposer = (await import('./lighthouse/lighthouse-mail.js?v=map-pick3')).createLighthouseMail({
       backend: villageBackend,
       getHomes: async () => {
         const [homes, names] = await Promise.all([villageBackend.getMap(), villageBackend.getMemberNames()]);
@@ -1470,7 +1470,7 @@ async function goInside(ig, projectId = null) {
     });
     room = lighthouseRoom;
   } else {
-    if (!iglooRoom) iglooRoom = (await import('./room.js?v=reaction-recall1')).createRoom({ canvas, renderer, backend: villageBackend, onRoomPublicChange: value => { if (currentRoomIg) currentRoomIg.isPublic = value; }, onNotificationsRead: () => commentMailbox.refresh(), onExteriorLightChange: () => syncVillage().catch(() => {}) });
+    if (!iglooRoom) iglooRoom = (await import('./room/room.js?v=reaction-recall1')).createRoom({ canvas, renderer, backend: villageBackend, onRoomPublicChange: value => { if (currentRoomIg) currentRoomIg.isPublic = value; }, onNotificationsRead: () => commentMailbox.refresh(), onExteriorLightChange: () => syncVillage().catch(() => {}) });
     room = iglooRoom;
   }
   room.setAspect?.(W() / H());
